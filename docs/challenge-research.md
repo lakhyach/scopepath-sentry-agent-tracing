@@ -28,5 +28,5 @@ This angle is intentionally distinct from the frequent hallucination/retry demo.
 
 - The fresh post-fix runs and trace links are in the draft. The DEV instructions also ask for actual Sentry trace screenshots; those waterfall images are not embedded yet.
 - The recorded walkthrough shows the two app states, not the Sentry waterfalls. It is a UI walkthrough, not a live hosted service.
-- The source can be made public and the walkthrough released as a downloadable asset; verify both URLs after upload.
+- The source repository is public and the walkthrough is attached to release `v0.3.0`.
 - The challenge page showed “Live Ended” alongside a Dec 27, 2026 deadline on Dec 23, 2026. Confirm whether this affects eligibility before representing the article as a contest submission.
