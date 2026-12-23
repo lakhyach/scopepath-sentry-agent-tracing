@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f7f5" />
+  <meta name="description" content="ScopePath — evidence-first access review workflow." />
+  <title>ScopePath — Access review workflow</title>
+  <link rel="icon" href="/favicon.svg?v=scopepath-flow-3" type="image/svg+xml" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="studio" id="studio">
+    <header class="topbar">
+      <div class="brand"><img src="/favicon.svg?v=scopepath-flow-3" alt="" /><span>ScopePath</span><button id="sidebar-toggle" class="collapse-button" aria-label="Toggle component sidebar">‹</button></div>
+      <div class="project-title"><span class="crumb-muted">Access Reviews</span><span class="crumb-slash">/</span><strong>SP-041 · Payment operations</strong><span class="project-type">Synthetic fixture</span></div>
+      <div class="toolbar-tools">
+        <button class="tool-icon active" data-tool="select" aria-label="Select tool" title="Select">↖</button>
+        <button class="tool-icon" data-tool="inspect" aria-label="Inspect workflow" title="Inspect">◎</button>
+        <button class="tool-icon" data-tool="fit" aria-label="Fit workflow to canvas" title="Fit to canvas">⊞</button>
+        <span class="toolbar-separator"></span>
+        <label class="zoom-label" for="zoom-select">Zoom</label><select id="zoom-select" aria-label="Canvas zoom"><option value="100">100%</option><option value="90">90%</option><option value="80">80%</option><option value="70">70%</option></select>
+        <button class="run-top" id="run-effective"><span class="run-play">▶</span> Run review</button>
+        <button class="share-button" id="share-button" title="Copy the local workspace address; it is only reachable on this machine.">Share <span>⌄</span></button>
+        <button class="user-menu" id="about-button" aria-label="About ScopePath">SC</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="left-panel" id="left-panel" aria-label="ScopePath workflow library">
+        <div class="sidebar-search"><span>⌕</span><input id="node-search" type="search" placeholder="Search workflow nodes" aria-label="Search workflow nodes" /><kbd>/</kbd></div>
+        <section class="library-section">
+          <button class="section-title" data-collapse="review-nodes"><span class="chevron">⌄</span> REVIEW NODES <small>04</small></button>
+          <div class="node-library" id="review-nodes">
+            <button class="library-item" data-node="request"><span class="node-icon icon-request">◉</span><span><b>Access request</b><small>Principal and requested scope</small></span><span class="item-star">☆</span></button>
+            <button class="library-item" data-node="direct"><span class="node-icon icon-direct">▤</span><span><b>Direct grant</b><small>Read assigned permissions</small></span><span class="item-star">☆</span></button>
+            <button class="library-item" data-node="inheritance"><span class="node-icon icon-inherit">⌘</span><span><b>Group expansion</b><small>Resolve nested membership</small></span><span class="item-star">☆</span></button>
+            <button class="library-item" data-node="policy"><span class="node-icon icon-policy">✓</span><span><b>Policy gate</b><small>Compare effective scope</small></span><span class="item-star">☆</span></button>
+          </div>
+        </section>
+        <section class="library-section compact-section">
+          <button class="section-title" data-collapse="evidence-nodes"><span class="chevron">⌄</span> EVIDENCE &amp; UTILITY <small>02</small></button>
+          <div class="node-library" id="evidence-nodes">
+            <button class="library-item" data-node="trace"><span class="node-icon icon-trace">⌁</span><span><b>Sentry trace</b><small>Model, tools and policy spans</small></span><span class="item-star">☆</span></button>
+            <button class="library-item" data-node="fixture"><span class="node-icon icon-fixture">▦</span><span><b>Local fixture</b><small>Synthetic case records</small></span><span class="item-star">☆</span></button>
+          </div>
+        </section>
+        <section class="library-section file-section">
+          <button class="section-title" data-collapse="case-files"><span class="chevron">⌄</span> CASE FILES <small>⌖</small></button>
+          <div class="file-tree" id="case-files">
+            <button class="file-row selected" data-node="fixture"><span class="file-glyph">▣</span><span>SP-041_access_request.json</span><span class="file-menu">•••</span></button>
+            <button class="file-row" data-node="direct"><span class="file-glyph purple">▤</span><span>direct_grant.record</span></button>
+            <button class="file-row" data-node="inheritance"><span class="file-glyph teal">⌘</span><span>membership_path.map</span></button>
+            <button class="file-row" data-node="policy"><span class="file-glyph orange">◇</span><span>scope_policy.local</span></button>
+          </div>
+        </section>
+        <div class="sidebar-bottom"><span class="local-led"></span><div><b>LOCAL WORKSPACE</b><small>Synthetic data stays on this machine.</small></div><button id="about-button-secondary" aria-label="About data handling">ⓘ</button></div>
+      </aside>
+
+      <main class="canvas-column">
+        <div class="canvas-tabs"><div class="tab active"><span class="tab-dot"></span> access_review.flow</div><div class="canvas-status"><span class="status-dot"></span><span id="canvas-status-text">READY TO TRACE</span></div></div>
+        <div class="canvas-toolbar"><div class="canvas-breadcrumb"><span>WORKFLOWS</span><b>›</b><strong>Access review / SP-041</strong></div><div class="canvas-actions"><button id="run-baseline" class="baseline-action"><span>▶</span> Run baseline</button><button class="canvas-action" id="fit-button" title="Fit workflow to canvas">⊞</button><button class="canvas-action" id="zoom-out" aria-label="Zoom out">−</button><button class="canvas-action" id="zoom-in" aria-label="Zoom in">+</button></div></div>
+        <div class="canvas-viewport" id="canvas-viewport">
+          <div class="canvas-world" id="canvas-world">
+            <div class="canvas-watermark">SCOPEPATH <span>LOCAL ACCESS REVIEW</span></div>
+            <svg class="connections" viewBox="0 0 1050 650" preserveAspectRatio="none" aria-hidden="true">
+              <path id="flow-request" class="connector connector-main" d="M230 220 C275 220 290 140 340 140" />
+              <path id="flow-membership" class="connector connector-main" d="M420 199 C420 250 420 299 420 350" />
+              <path id="flow-direct-gate" class="connector connector-main" d="M500 140 C580 140 630 277 730 277" />
+              <path id="flow-inherited-gate" class="connector connector-risk" d="M500 410 C580 410 630 277 730 277" />
+              <path id="flow-trace" class="connector connector-trace" d="M810 337 C810 385 820 410 820 455" />
+              <path class="connector connector-flow" d="M230 220 C275 220 290 140 340 140" />
+              <path class="connector connector-flow" d="M420 199 C420 250 420 299 420 350" />
+              <path class="connector connector-flow" d="M500 140 C580 140 630 277 730 277" />
+              <path class="connector connector-flow" d="M810 337 C810 385 820 410 820 455" />
+              <circle class="connection-port" cx="285" cy="220" r="9"/><text x="285" y="224" text-anchor="middle">+</text>
+              <circle class="connection-port" cx="420" cy="274" r="9"/><text x="420" y="278" text-anchor="middle">+</text>
+              <circle class="connection-port" cx="615" cy="277" r="9"/><text x="615" y="281" text-anchor="middle">+</text>
+              <circle class="connection-port risk-port" cx="690" cy="277" r="9"/><text x="690" y="281" text-anchor="middle">!</text>
+            </svg>
+            <button class="flow-node request-node" data-node="request" style="--x:70px;--y:161px">
+              <span class="node-top"><span class="node-badge request-badge">01</span><span class="node-more">•••</span></span><span class="node-symbol">◉</span><b>Access request</b><small>Temporary support access</small><span class="node-meta"><i class="tiny-avatar">MC</i> Mira Chen · synthetic</span>
+            </button>
+            <button class="flow-node direct-node" data-node="direct" style="--x:340px;--y:80px">
+              <span class="node-top"><span class="node-badge direct-badge">02</span><span class="node-more">•••</span></span><span class="node-symbol">▤</span><b>Read direct grant</b><small>Direct assignment record</small><span class="node-meta"><code>2 permissions</code><span class="mini-state">READ ONLY</span></span>
+            </button>
+            <button class="flow-node inherited-node" data-node="inheritance" style="--x:340px;--y:350px">
+              <span class="node-top"><span class="node-badge inherit-badge">03</span><span class="node-more">•••</span></span><span class="node-symbol">⌘</span><b>Expand inherited scope</b><small>Follow 2 group edges</small><span class="node-meta"><code>5 effective permissions</code><span class="mini-state">READ ONLY</span></span>
+            </button>
+            <button class="flow-node policy-node" data-node="policy" style="--x:730px;--y:218px">
+              <span class="node-top"><span class="node-badge policy-badge">04</span><span class="node-more">•••</span></span><span class="node-symbol">◇</span><b>Policy comparison</b><small>Requested vs effective scope</small><span class="node-meta"><span id="graph-decision" class="decision-chip">AWAITING RUN</span></span>
+            </button>
+            <button class="flow-node trace-node" data-node="trace" style="--x:730px;--y:455px">
+              <span class="node-top"><span class="node-badge trace-badge">05</span><span class="node-more">•••</span></span><span class="node-symbol">⌁</span><b>Sentry agent trace</b><small>Agent · model · tool spans</small><span class="node-meta"><code id="graph-trace-id">No trace yet</code><span id="graph-trace-status" class="mini-state">NOT RUN</span></span>
+            </button>
+            <div class="canvas-note"><span class="note-pin">i</span><span><b>READ-ONLY REVIEW</b><small>Only synthetic evidence is used. No permission is applied.</small></span><button id="note-details">Details</button></div>
+            <div class="canvas-coordinates">X 070&nbsp;&nbsp; Y 161 <span>·</span> CASE SP-041</div>
+            <div class="canvas-zoom-control"><button id="mini-zoom-out" aria-label="Zoom out">−</button><span id="zoom-value">100%</span><button id="mini-zoom-in" aria-label="Zoom in">+</button><span class="mini-divider"></span><button id="center-canvas" aria-label="Center workflow">⌖</button></div>
+          </div>
+        </div>
+        <div class="canvas-footer"><span>LOCAL EVIDENCE FLOW</span><span>5 NODES <i></i> 5 CONNECTIONS</span><span>NO EXTERNAL ACTION</span></div>
+      </main>
+
+      <aside class="inspector" aria-label="Workflow inspector">
+        <div class="inspector-top"><div class="inspector-doc"><span class="doc-icon">⌘</span><div><strong>Access review</strong><small>ScopePath workflow</small></div></div><div class="inspector-actions"><button aria-label="View run history" title="Run history" id="history-button">◷</button><button aria-label="Clear current run" title="Clear run" id="clear-run">⌫</button></div></div>
+        <div class="inspector-tabs" role="tablist" aria-label="Inspector views"><button class="inspector-tab" data-inspector-tab="editor" role="tab">Editor</button><button class="inspector-tab active" data-inspector-tab="settings" role="tab">Settings</button><button class="inspector-tab" data-inspector-tab="details" role="tab">Details</button><button class="inspector-tab" data-inspector-tab="executions" role="tab">Executions</button></div>
+        <div class="inspector-scroll">
+          <section class="inspector-view" data-view="settings">
+            <div class="selected-node-card"><span id="inspector-node-icon" class="selected-node-symbol">◇</span><div><b id="selected-node-title">Policy comparison</b><small id="selected-node-kind">Deterministic policy gate</small></div><button id="run-inspector" class="small-run">▶ Run</button></div>
+            <div class="inspector-actions-row"><button id="copy-case-id" aria-label="Copy case ID" title="Copy case ID">▢</button><button id="open-trace-tab" aria-label="Open exported Sentry trace" title="Open exported Sentry trace">◷</button><button id="clear-run-small" aria-label="Clear displayed run" title="Clear displayed run">⌫</button></div>
+            <div class="settings-section"><h3>CONNECTIONS <span>ⓘ</span></h3><div class="property-row"><span>Workspace</span><b>Local · synthetic</b></div><div class="property-row"><span>Model</span><b id="inspector-model">Checking…</b></div><div class="property-row"><span>Sentry tracing</span><b id="inspector-sentry">Checking…</b></div></div>
+            <div class="settings-section"><h3>REQUEST PARAMETERS</h3><div class="property-row"><span>principal</span><code>Mira Chen</code></div><div class="property-row"><span>group</span><code>payment-incident-reviewers</code></div><div class="property-row"><span>requested_permission</span><code>ledger.read</code></div><div class="property-row"><span>duration</span><code>60 min</code></div></div>
+            <div class="settings-section"><h3>INPUTS <span>ⓘ</span></h3><div class="input-tree"><span class="input-bullet"></span><span class="input-tag tag-blue">access_request</span><div class="input-child">case_id <b>SP-041</b></div><span class="input-bullet"></span><span class="input-tag tag-violet">direct_grant</span><div class="input-child">permissions <b>2 records</b></div><span class="input-bullet"></span><span class="input-tag tag-amber">membership_edges</span><div class="input-child">nested_path <b>2 edges</b></div></div></div>
+            <div class="settings-section"><h3>OUTPUTS <span>ⓘ</span></h3><div class="property-row output-row"><span class="output-tag">review_state</span><b id="inspector-output">Awaiting run</b></div><div class="property-row output-row"><span class="output-tag">excess_permissions</span><b id="inspector-excess">Not evaluated</b></div><div class="property-row output-row"><span class="output-tag">trace_id</span><b id="inspector-trace">—</b></div></div>
+            <div class="settings-section"><h3>RUN OPTIONS</h3><div class="run-mode-row"><span>Review mode</span><select id="mode-select"><option value="effective">Effective scope</option><option value="baseline">Direct-only baseline</option></select></div><button class="wide-run" id="wide-run">▶ &nbsp; Run access review</button></div>
+            <div class="settings-section node-facts"><h3>NODE INFO</h3><div class="property-row"><span>Node ID</span><code id="node-id">POL-041</code></div><div class="property-row"><span>State</span><span class="status-inline"><i></i><span id="node-state">Ready</span></span></div></div>
+          </section>
+          <section class="inspector-view hidden" data-view="editor"><div class="view-heading"><span>WORKFLOW EDITOR</span><h2>Access review flow</h2><p>The connected path reads evidence and evaluates the policy locally.</p></div><div class="editor-flow"><div><span>01</span><b>Request</b><small>Temporary support scope</small></div><i>↓</i><div><span>02</span><b>Evidence reads</b><small>Direct grant + inherited edges</small></div><i>↓</i><div><span>03</span><b>Deterministic gate</b><small>Excess permission → human review</small></div><i>↓</i><div><span>04</span><b>Trace</b><small>Sent to Sentry when configured</small></div></div><div class="inspector-callout">Model output is explanatory. The policy gate decides the review state.</div></section>
+          <section class="inspector-view hidden" data-view="details"><div class="view-heading"><span>SELECTED NODE</span><h2 id="details-title">Policy comparison</h2><p id="details-description">Compare every effective permission with the requested scope. Any write, release, export, or admin capability routes to a human reviewer.</p></div><div class="settings-section"><h3>CASE SUMMARY</h3><div class="property-row"><span>Requested</span><code>ledger.read · 60 min</code></div><div class="property-row"><span>Direct</span><code>ledger.read, case.comment</code></div><div class="property-row"><span>Inherited</span><code>refunds.write, settlement.release, ledger.export</code></div></div><div class="inspector-callout caution">Synthetic fixture only. The workflow does not connect to an identity provider or apply access changes.</div></section>
+          <section class="inspector-view hidden" data-view="executions"><div class="view-heading"><span>EXECUTION HISTORY</span><h2>Review runs</h2><p>Results from this local process. No trace means the review has not run in this session.</p></div><div id="execution-empty" class="execution-empty"><span>◷</span><b>No run in this session</b><small>Run the effective-scope review to populate the evidence and trace summary.</small></div><div id="execution-result" class="execution-result hidden"><div class="execution-decision"><span>DECISION</span><b id="execution-decision-value">—</b></div><div class="execution-metrics"><div><small>MODEL CALLS</small><b id="execution-calls">—</b></div><div><small>TOKENS</small><b id="execution-tokens">—</b></div><div><small>WALL TIME</small><b id="execution-duration">—</b></div></div><div class="execution-events" id="execution-events"></div><div class="execution-trace"><span>SENTRY TRACE</span><code id="execution-trace-id">—</code><a id="sentry-link" href="#" target="_blank" rel="noreferrer">Open trace ↗</a></div></div></section>
+        </div>
+        <div class="inspector-foot"><span class="footer-lock">◇</span><span><b>Local-first review</b><small>Evidence only · no access changes</small></span><button id="privacy-info" aria-label="Open privacy details">ⓘ</button></div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="about-dialog" class="about-dialog"><button id="close-about" class="dialog-close" aria-label="Close">×</button><p class="dialog-eyebrow">ABOUT SCOPEPATH</p><h2>Review the path, before the grant.</h2><p>This local-first lab demonstrates how a model-assisted access review can reason from synthetic records while a deterministic policy gate retains authority. The app does not connect to an identity provider and never grants or revokes access.</p><div class="dialog-note"><b>Data boundary</b><span>Model inference runs through local Ollama. Sentry receives trace metadata, synthetic case labels, tool and policy outcomes, and token counts. Raw prompt/response text and real access records are not attached as span attributes.</span></div></dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

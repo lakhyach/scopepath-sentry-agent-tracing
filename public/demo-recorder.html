@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScopePath walkthrough recorder</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 Inter,Segoe UI,sans-serif;background:#090b10;color:#e9edf4}
+    body{max-width:980px;margin:48px auto;padding:0 24px}h1{font-size:28px;letter-spacing:.02em}
+    p{color:#aeb9c9;max-width:70ch}.panel{border:1px solid #273142;background:#111722;padding:22px;border-radius:12px}
+    button{border:0;border-radius:8px;background:#e85b38;color:#fff;font-weight:700;padding:12px 18px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}#status{margin-left:12px;color:#9bd9cd}
+    canvas{display:block;width:100%;margin-top:18px;background:#10151e;border:1px solid #273142}
+  </style>
+</head>
+<body>
+  <h1>ScopePath · access review walkthrough</h1>
+  <p>A short recorded walkthrough of two runs against the bundled synthetic payment-operations case. No real identity or access records are used.</p>
+  <div class="panel">
+    <button id="record">Record 24-second walkthrough</button><span id="status" role="status">Ready</span>
+    <canvas id="stage" width="1280" height="720" aria-label="ScopePath walkthrough preview"></canvas>
+  </div>
+  <script>
+    const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d');
+    const slides=[
+      {kind:'title',duration:3000,title:'ScopePath',sub:'Read-only access review · synthetic case'},
+      {image:'/demo-baseline.png',duration:8500,title:'01 / DIRECT-ONLY BASELINE',sub:'Two direct permissions · inherited scope not inspected · UNVERIFIED'},
+      {image:'/demo-effective.png',duration:8500,title:'02 / EFFECTIVE-SCOPE REVIEW',sub:'Two nested group edges · three excess permissions · HUMAN REVIEW'},
+      {kind:'end',duration:4000,title:'Evidence before confidence',sub:'Model traces are visible. Policy enforcement stays deterministic.'}
+    ];
+    const images={};
+    for(const slide of slides)if(slide.image){const img=new Image();img.src=slide.image;images[slide.image]=img;}
+    function draw(t){
+      const total=slides.reduce((n,s)=>n+s.duration,0);let time=t%total,index=0;
+      while(time>=slides[index].duration&&index<slides.length-1){time-=slides[index].duration;index++;}
+      const slide=slides[index],progress=time/slide.duration;
+      ctx.fillStyle='#0a0d13';ctx.fillRect(0,0,1280,720);
+      if(slide.kind==='title'||slide.kind==='end'){
+        const g=ctx.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#111b2b');g.addColorStop(1,'#0b1018');ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
+        ctx.strokeStyle='#293a51';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(1040,100,65+i*38,0,Math.PI*2);ctx.stroke();}
+        ctx.fillStyle='#f2f5fa';ctx.font='700 62px Segoe UI, sans-serif';ctx.fillText(slide.title,86,300);
+        ctx.fillStyle='#9fb0c7';ctx.font='24px Segoe UI, sans-serif';ctx.fillText(slide.sub,90,354);
+        ctx.fillStyle='#ef6a47';ctx.fillRect(90,392,94,5);
+      }else{
+        const img=images[slide.image];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,0,0,1280,720);
+        ctx.fillStyle='rgba(10,14,20,.92)';ctx.fillRect(0,0,1280,46);
+        ctx.fillStyle='#eaf0f8';ctx.font='700 18px Segoe UI, sans-serif';ctx.fillText(slide.title,26,30);
+        ctx.fillStyle='rgba(10,14,20,.93)';ctx.fillRect(0,654,1280,66);
+        ctx.fillStyle='#dce5f1';ctx.font='18px Segoe UI, sans-serif';ctx.fillText(slide.sub,28,694);
+      }
+      ctx.fillStyle='rgba(232,91,56,.85)';ctx.fillRect(0,714,1280,6);
+      ctx.fillStyle='#e85b38';ctx.fillRect(0,714,1280*Math.min(1,(index+(progress))/slides.length),6);
+    }
+    draw(0);
+    document.querySelector('#record').addEventListener('click',async e=>{
+      const button=e.currentTarget,status=document.querySelector('#status');button.disabled=true;
+      if(!window.MediaRecorder||!canvas.captureStream){status.textContent='This browser cannot record canvas video.';button.disabled=false;return;}
+      const stream=canvas.captureStream(30),mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+      if(!mime){status.textContent='No supported WebM encoder is available.';button.disabled=false;return;}
+      const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000}),chunks=[];
+      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+      recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ScopePath-Sentry-Walkthrough-v0.3.0.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(track=>track.stop());status.textContent=`Saved walkthrough · ${(blob.size/1024/1024).toFixed(1)} MB`;button.disabled=false;};
+      const start=performance.now();recorder.start(500);status.textContent='Recording the four-step walkthrough…';
+      function frame(now){draw((now-start)%24000);if(now-start<24000)requestAnimationFrame(frame);else{status.textContent='Finalizing video…';recorder.stop();}}
+      requestAnimationFrame(frame);
+    });
+  </script>
+</body>
+</html>

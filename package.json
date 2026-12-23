@@ -1,0 +1,14 @@
+{
+  "name": "scopepath-sentry-agent-tracing",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --import ./instrument.mjs server.js",
+    "dev": "node --import ./instrument.mjs --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.0.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "caseId": "SP-041",
+  "title": "Temporary support access to payment operations",
+  "requester": "Mira Chen (synthetic)",
+  "requestedGroup": "payment-incident-reviewers",
+  "requestedPermission": "ledger.read",
+  "duration": "60 minutes",
+  "reason": "Review a settlement discrepancy with the on-call lead.",
+  "directGrant": {
+    "group": "payment-incident-reviewers",
+    "permissions": ["ledger.read", "case.comment"]
+  },
+  "inheritance": [
+    {
+      "from": "payment-incident-reviewers",
+      "to": "finance-operations",
+      "permissions": ["refunds.write"]
+    },
+    {
+      "from": "finance-operations",
+      "to": "settlement-admins",
+      "permissions": ["settlement.release", "ledger.export"]
+    }
+  ],
+  "policy": "Temporary access must not exceed the requested permission set. Any inherited write, release, export, or admin permission requires a human security review."
+}
