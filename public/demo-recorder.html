@@ -3,67 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ScopePath walkthrough recorder</title>
+  <title>ScopePath — Demo capture</title>
   <style>
-    :root{color-scheme:dark;font:16px/1.5 Inter,Segoe UI,sans-serif;background:#090b10;color:#e9edf4}
-    body{max-width:980px;margin:48px auto;padding:0 24px}h1{font-size:28px;letter-spacing:.02em}
-    p{color:#aeb9c9;max-width:70ch}.panel{border:1px solid #273142;background:#111722;padding:22px;border-radius:12px}
-    button{border:0;border-radius:8px;background:#e85b38;color:#fff;font-weight:700;padding:12px 18px;cursor:pointer}
-    button:disabled{opacity:.6;cursor:wait}#status{margin-left:12px;color:#9bd9cd}
-    canvas{display:block;width:100%;margin-top:18px;background:#10151e;border:1px solid #273142}
+    :root{
+      color-scheme:light;--bg-app:#f7f7f5;--surface:#fff;--surface-muted:#f5f6f4;--canvas:#fbfbfa;
+      --ink:#202522;--ink-soft:#58615b;--muted:#89918b;--line:#e4e7e3;--line-strong:#d6dad6;
+      --accent:#e85d3d;--accent-soft:#fff0eb;--blue:#5278aa;--blue-soft:#edf3fb;
+      --teal:#4d9d8b;--teal-soft:#edf7f4;--amber:#d99445;--shadow:0 2px 8px rgba(27,35,30,.055);
+      --ease:cubic-bezier(.2,.72,.2,1);--font-ui:"Segoe UI","Aptos",system-ui,sans-serif;
+      --font-mono:"Cascadia Code",Consolas,monospace;color:var(--ink);background:var(--bg-app);
+      font:12px/1.45 var(--font-ui);font-synthesis:none
+    }
+    *{box-sizing:border-box}html,body{margin:0;min-width:320px;min-height:100%;height:100%;overflow:hidden}
+    button{font:inherit;color:inherit}.studio{height:100dvh;min-height:540px;background:var(--bg-app);overflow:hidden}
+    .topbar{height:58px;display:grid;grid-template-columns:245px minmax(180px,1fr) auto;align-items:center;background:var(--surface);border-bottom:1px solid var(--line);padding-right:16px;position:relative;z-index:2}
+    .brand{height:100%;display:flex;align-items:center;gap:10px;padding:0 15px;border-right:1px solid var(--line);font-size:14px;font-weight:700;letter-spacing:-.025em}
+    .brand-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:5px;background:#202522;color:#fff;font-size:15px;font-weight:800}
+    .brand-mark i{font-style:normal;color:#f18b6e}.brand-name{white-space:nowrap}.project-title{display:flex;align-items:center;gap:9px;min-width:0;padding:0 26px;white-space:nowrap;overflow:hidden;color:var(--ink-soft)}
+    .project-title strong{overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600}.slash{color:#adb4ae}.fixture{padding:3px 7px;border-radius:3px;background:var(--surface-muted);color:var(--muted);font-size:9px}
+    .top-actions{display:flex;align-items:center;gap:8px}.clock{font:10px var(--font-mono);color:var(--muted);padding:0 8px;white-space:nowrap}
+    .run-button{height:33px;padding:0 13px;border:0;border-radius:4px;background:var(--accent);color:#fff;font-size:11px;font-weight:650;cursor:pointer;transition:transform .18s var(--ease),background .18s var(--ease)}
+    .run-button:hover{background:#d94f31;transform:translateY(-1px)}.run-button:disabled{opacity:.6;cursor:progress;transform:none}.user-badge{width:30px;height:30px;border:0;border-radius:50%;background:#303631;color:#fff;font:9px var(--font-mono)}
+    .layout{height:calc(100dvh - 58px);display:grid;grid-template-columns:245px minmax(360px,1fr) 300px;min-height:0}
+    .sidebar,.inspector{min-height:0;background:var(--surface)}.sidebar{display:flex;flex-direction:column;border-right:1px solid var(--line);overflow:hidden}
+    .search{height:40px;margin:12px 14px 9px;padding:0 9px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:#fff}
+    .search span{font-size:16px}.search b{font-weight:400;font-size:10px}.section-heading{height:32px;padding:0 14px;display:flex;align-items:center;gap:7px;color:#69726b;font-size:9px;font-weight:700;letter-spacing:.055em}
+    .section-heading small{margin-left:auto;color:#a3aaa4;font:9px var(--font-mono)}.nav-row{min-height:48px;padding:7px 14px;display:flex;align-items:center;gap:10px;color:var(--ink-soft);border-left:2px solid transparent}
+    .nav-row.current{background:#f8f9f7;border-left-color:var(--accent);color:var(--ink)}.nav-icon{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--blue);font-size:13px}
+    .nav-row:nth-of-type(3) .nav-icon{color:var(--teal);background:var(--teal-soft)}.nav-row strong{display:block;font-size:11px;font-weight:600}.nav-row small{display:block;margin-top:2px;color:var(--muted);font-size:9px}
+    .side-divider{height:1px;margin:10px 14px;background:var(--line)}.fileline{padding:8px 15px;color:var(--ink-soft);font:10px var(--font-mono)}.fileline .file-glyph{margin-right:8px;color:var(--accent)}
+    .side-foot{margin-top:auto;display:flex;align-items:center;gap:9px;padding:14px;border-top:1px solid var(--line);color:var(--ink-soft)}.led{width:8px;height:8px;border-radius:50%;background:var(--teal)}.side-foot b{display:block;font-size:9px;letter-spacing:.04em}.side-foot small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+    .main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--canvas)}.tabs{height:40px;flex:none;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--surface)}
+    .tab{height:100%;min-width:150px;padding:0 16px;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--blue);font:10px var(--font-mono);color:var(--ink-soft)}.tab-dot{width:6px;height:6px;border-radius:50%;background:var(--teal)}
+    .status{margin-left:auto;padding:0 17px;color:var(--muted);font:9px var(--font-mono);letter-spacing:.06em}.status i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--teal)}
+    .canvas-toolbar{height:45px;flex:none;padding:0 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--surface)}.crumb{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px}.crumb strong{color:var(--ink-soft);font-weight:550}
+    .canvas-actions{display:flex;align-items:center;gap:7px}.quiet-button{height:29px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink-soft);font-size:10px;cursor:pointer}.quiet-button:hover{background:var(--surface-muted)}
+    .workspace{min-height:0;flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:17px 18px 14px}.preview{min-height:220px;display:flex;flex-direction:column;border:1px solid var(--line-strong);background:#fff;box-shadow:var(--shadow)}
+    .preview-head{height:38px;flex:none;padding:0 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);font:9px var(--font-mono);color:var(--muted)}.preview-head strong{color:var(--ink-soft);font-weight:500}.preview-head span:last-child{margin-left:auto}
+    .screen-wrap{min-height:0;flex:1;display:grid;place-items:center;padding:12px;background:#f0f2ef}.screen{width:min(100%,1160px);aspect-ratio:16/9;max-height:100%;display:block;border:1px solid var(--line-strong);background:var(--canvas);object-fit:contain}
+    .preview-foot{height:28px;flex:none;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);color:var(--muted);font:8px var(--font-mono);letter-spacing:.04em}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{min-height:52px;padding:9px 11px;border:1px solid var(--line);background:#fff}.metric small{display:block;color:var(--muted);font:8px var(--font-mono);letter-spacing:.05em}.metric strong{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--ink-soft)}
+    .inspector{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}.inspect-top{padding:15px 14px 12px;border-bottom:1px solid var(--line)}.inspect-title{display:flex;align-items:center;gap:10px}.inspect-icon{width:29px;height:29px;display:grid;place-items:center;border:1px solid #dce6f2;border-radius:4px;background:var(--blue-soft);color:var(--blue);font-size:14px}
+    .inspect-title strong{display:block;font-size:12px;font-weight:650}.inspect-title small{display:block;margin-top:2px;color:var(--muted);font-size:9px}.inspect-controls{display:flex;gap:5px;margin-left:auto;color:var(--muted);font-size:13px}
+    .inspect-tabs{height:39px;display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;border-bottom:1px solid var(--line)}.inspect-tabs span{display:grid;place-items:center;color:var(--muted);font-size:10px}.inspect-tabs .selected{border-bottom:2px solid var(--accent);color:var(--ink);font-weight:600}
+    .inspect-section{padding:13px 14px;border-bottom:1px solid var(--line)}.inspect-label{margin-bottom:9px;color:#748078;font:9px var(--font-mono);letter-spacing:.055em}.record-action{width:100%;min-height:36px;margin-bottom:7px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink-soft);text-align:left;font-size:10px}
+    .record-action.primary{border-color:var(--accent);background:var(--accent);color:white;font-weight:650;cursor:pointer}.record-action.primary:hover{background:#d94f31}.record-action .hint{color:inherit;opacity:.7;font:9px var(--font-mono)}
+    .status-line{display:flex;align-items:center;gap:8px;margin-top:7px;color:var(--ink-soft);font-size:10px}.status-line .led{width:7px;height:7px}.status-line #status{color:var(--muted)}
+    .setting{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px}.setting:last-child{border-bottom:0}.setting span{color:var(--muted)}.setting strong{font-weight:550;color:var(--ink-soft);text-align:right}.tag{padding:2px 5px;border-radius:3px;background:var(--teal-soft);color:#3c8272!important;font:8px var(--font-mono)}
+    .inspect-note{margin:12px 14px;padding:10px;border:1px solid #dce6f2;border-radius:4px;background:var(--blue-soft);color:#58718f;font-size:9px;line-height:1.5}
+    @media(max-width:1050px){.layout{grid-template-columns:210px minmax(320px,1fr)}.inspector{display:none}.topbar{grid-template-columns:210px minmax(150px,1fr) auto}.clock{display:none}}
+    @media(max-width:700px){html,body{height:auto;min-height:100%;overflow:auto}.studio{height:auto;min-height:100dvh;overflow:visible}.topbar{height:56px;grid-template-columns:1fr auto;padding-right:10px}.brand{border:0}.project-title{display:none}.layout{height:auto;min-height:calc(100dvh - 56px);display:block}.sidebar{display:none}.main{min-height:calc(100dvh - 56px)}.canvas-toolbar{padding:0 12px}.workspace{padding:12px;gap:9px}.preview{min-height:180px}.metrics{grid-template-columns:1fr}.metric{min-height:45px}.preview-head{font-size:8px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <h1>ScopePath · access review walkthrough</h1>
-  <p>A short recorded walkthrough of two runs against the bundled synthetic payment-operations case. No real identity or access records are used.</p>
-  <div class="panel">
-    <button id="record">Record 24-second walkthrough</button><span id="status" role="status">Ready</span>
-    <canvas id="stage" width="1280" height="720" aria-label="ScopePath walkthrough preview"></canvas>
+  <div class="studio">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">S<i>.</i></span><span class="brand-name">ScopePath</span></div>
+      <div class="project-title"><span>Access Reviews</span><span class="slash">/</span><strong>SP-041 · Payment operations</strong><span class="fixture">Synthetic fixture</span></div>
+      <div class="top-actions"><span class="clock">LOCAL · DEMO</span><button id="record-top" class="run-button">▶&nbsp; Record walkthrough</button><button class="user-badge" aria-label="ScopePath">SC</button></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Demo workflow">
+        <div class="search"><span>⌕</span><b>Search workflow nodes</b></div>
+        <div class="section-heading">WORKFLOW NODES <small>04</small></div>
+        <div class="nav-row"><span class="nav-icon">◉</span><span><strong>Access request</strong><small>Principal and requested scope</small></span></div>
+        <div class="nav-row"><span class="nav-icon">▤</span><span><strong>Direct grant</strong><small>Read assigned permissions</small></span></div>
+        <div class="nav-row"><span class="nav-icon">⌘</span><span><strong>Group expansion</strong><small>Resolve nested membership</small></span></div>
+        <div class="nav-row current"><span class="nav-icon">◇</span><span><strong>Policy comparison</strong><small>Deterministic scope gate</small></span></div>
+        <div class="side-divider"></div>
+        <div class="section-heading">CASE FILES <small>04</small></div>
+        <div class="fileline"><span class="file-glyph">▣</span>SP-041_access_request.json</div>
+        <div class="fileline"><span class="file-glyph">▤</span>direct_grant.record</div>
+        <div class="fileline"><span class="file-glyph">⌘</span>membership_path.map</div>
+        <div class="fileline"><span class="file-glyph">◇</span>scope_policy.local</div>
+        <div class="side-foot"><span class="led"></span><span><b>LOCAL WORKSPACE</b><small>Synthetic data stays on this machine.</small></span></div>
+      </aside>
+      <main class="main">
+        <div class="tabs"><div class="tab"><span class="tab-dot"></span> access_review.flow</div><div class="status"><i></i><span id="workspace-status">READY TO RECORD</span></div></div>
+        <div class="canvas-toolbar"><div class="crumb"><span>WORKFLOWS</span><span>›</span><strong>Access review / SP-041</strong></div><div class="canvas-actions"><button class="quiet-button" id="preview-toggle">Next state</button><span class="quiet-button" aria-label="Canvas scale">100%</span></div></div>
+        <section class="workspace" aria-label="Walkthrough preview">
+          <div class="preview"><div class="preview-head"><span>PREVIEW / 16:9</span><strong>ScopePath · Access review</strong><span id="preview-state">TITLE CARD</span></div>
+            <div class="screen-wrap"><canvas class="screen" id="stage" width="1280" height="720" aria-label="ScopePath walkthrough preview"></canvas></div>
+            <div class="preview-foot"><span>SYNTHETIC CASE · SP-041</span><span>LOCAL CAPTURE / WEBM</span></div>
+          </div>
+          <div class="metrics"><div class="metric"><small>BASELINE</small><strong>UNVERIFIED · 391 tokens</strong></div><div class="metric"><small>EFFECTIVE SCOPE</small><strong>HUMAN REVIEW · 446 tokens</strong></div><div class="metric"><small>DATA BOUNDARY</small><strong>Read-only · synthetic records</strong></div></div>
+        </section>
+      </main>
+      <aside class="inspector" aria-label="Recording controls">
+        <div class="inspect-top"><div class="inspect-title"><span class="inspect-icon">▣</span><span><strong>Walkthrough capture</strong><small>ScopePath local session</small></span><span class="inspect-controls">◷ · ⋯</span></div></div>
+        <div class="inspect-tabs"><span>Editor</span><span class="selected">Settings</span><span>Details</span></div>
+        <section class="inspect-section"><div class="inspect-label">CAPTURE</div><button id="record" class="record-action primary"><span>Record 24-second walkthrough</span><span class="hint">▶</span></button><div class="status-line"><span class="led" id="record-led"></span><span id="status" role="status">Ready to record</span></div></section>
+        <section class="inspect-section"><div class="inspect-label">REVIEW STATES</div><div class="setting"><span>Baseline</span><strong>UNVERIFIED</strong></div><div class="setting"><span>Inherited scope</span><strong>HUMAN REVIEW</strong></div><div class="setting"><span>Model</span><strong>qwen3:4b · local</strong></div><div class="setting"><span>Evidence</span><strong>Read-only fixture</strong></div></section>
+        <section class="inspect-section"><div class="inspect-label">OUTPUT</div><div class="setting"><span>Format</span><strong>WebM / VP9 or VP8</strong></div><div class="setting"><span>Length</span><strong>00:24</strong></div><div class="setting"><span>Destination</span><strong>Browser downloads</strong></div></section>
+        <div class="inspect-note">This walkthrough uses the bundled synthetic case. It is a UI recording, not a Sentry waterfall capture or a hosted production demo.</div>
+      </aside>
+    </div>
   </div>
   <script>
     const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d');
     const slides=[
-      {kind:'title',duration:3000,title:'ScopePath',sub:'Read-only access review · synthetic case'},
+      {kind:'title',duration:3000,title:'ScopePath',sub:'Effective-access review · SP-041 · synthetic fixture'},
       {image:'/demo-baseline.png',duration:8500,title:'01 / DIRECT-ONLY BASELINE',sub:'Two direct permissions · inherited scope not inspected · UNVERIFIED'},
       {image:'/demo-effective.png',duration:8500,title:'02 / EFFECTIVE-SCOPE REVIEW',sub:'Two nested group edges · three excess permissions · HUMAN REVIEW'},
       {kind:'end',duration:4000,title:'Evidence before confidence',sub:'Model traces are visible. Policy enforcement stays deterministic.'}
     ];
-    const images={};
-    for(const slide of slides)if(slide.image){const img=new Image();img.src=slide.image;images[slide.image]=img;}
-    function draw(t){
-      const total=slides.reduce((n,s)=>n+s.duration,0);let time=t%total,index=0;
-      while(time>=slides[index].duration&&index<slides.length-1){time-=slides[index].duration;index++;}
-      const slide=slides[index],progress=time/slide.duration;
-      ctx.fillStyle='#0a0d13';ctx.fillRect(0,0,1280,720);
-      if(slide.kind==='title'||slide.kind==='end'){
-        const g=ctx.createLinearGradient(0,0,1280,720);g.addColorStop(0,'#111b2b');g.addColorStop(1,'#0b1018');ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
-        ctx.strokeStyle='#293a51';ctx.lineWidth=1;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(1040,100,65+i*38,0,Math.PI*2);ctx.stroke();}
-        ctx.fillStyle='#f2f5fa';ctx.font='700 62px Segoe UI, sans-serif';ctx.fillText(slide.title,86,300);
-        ctx.fillStyle='#9fb0c7';ctx.font='24px Segoe UI, sans-serif';ctx.fillText(slide.sub,90,354);
-        ctx.fillStyle='#ef6a47';ctx.fillRect(90,392,94,5);
-      }else{
-        const img=images[slide.image];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,0,0,1280,720);
-        ctx.fillStyle='rgba(10,14,20,.92)';ctx.fillRect(0,0,1280,46);
-        ctx.fillStyle='#eaf0f8';ctx.font='700 18px Segoe UI, sans-serif';ctx.fillText(slide.title,26,30);
-        ctx.fillStyle='rgba(10,14,20,.93)';ctx.fillRect(0,654,1280,66);
-        ctx.fillStyle='#dce5f1';ctx.font='18px Segoe UI, sans-serif';ctx.fillText(slide.sub,28,694);
-      }
-      ctx.fillStyle='rgba(232,91,56,.85)';ctx.fillRect(0,714,1280,6);
-      ctx.fillStyle='#e85b38';ctx.fillRect(0,714,1280*Math.min(1,(index+(progress))/slides.length),6);
+    const images={};for(const slide of slides)if(slide.image){const img=new Image();img.src=slide.image;images[slide.image]=img;}
+    const total=slides.reduce((n,s)=>n+s.duration,0);let previewOffset=0;
+    function draw(time){
+      let elapsed=time%total,index=0;while(index<slides.length-1&&elapsed>=slides[index].duration){elapsed-=slides[index].duration;index++;}
+      const slide=slides[index],progress=elapsed/slide.duration;ctx.clearRect(0,0,1280,720);ctx.fillStyle='#fbfbfa';ctx.fillRect(0,0,1280,720);
+      if(slide.image){const img=images[slide.image];if(img?.complete&&img.naturalWidth)ctx.drawImage(img,0,0,1280,720);ctx.fillStyle='rgba(255,255,255,.96)';ctx.fillRect(0,0,1280,47);ctx.fillStyle='#202522';ctx.font='600 18px Segoe UI, sans-serif';ctx.fillText(slide.title,26,30);ctx.fillStyle='rgba(32,37,34,.92)';ctx.fillRect(0,654,1280,66);ctx.fillStyle='#fff';ctx.font='18px Segoe UI, sans-serif';ctx.fillText(slide.sub,28,694);}
+      else{
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,1280,58);ctx.strokeStyle='#e4e7e3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,58);ctx.lineTo(1280,58);ctx.stroke();
+        ctx.fillStyle='#202522';ctx.fillRect(32,17,26,26);ctx.fillStyle='#fff';ctx.font='700 16px Segoe UI, sans-serif';ctx.fillText('S',38,36);ctx.fillStyle='#e85d3d';ctx.fillText('.',49,36);
+        ctx.fillStyle='#202522';ctx.font='700 16px Segoe UI, sans-serif';ctx.fillText('ScopePath',70,35);ctx.fillStyle='#89918b';ctx.font='11px Cascadia Code, Consolas, monospace';ctx.fillText('LOCAL ACCESS REVIEW / SP-041',1010,34);
+        ctx.fillStyle='#202522';ctx.font='600 62px Segoe UI, sans-serif';ctx.fillText(slide.title,88,282);ctx.fillStyle='#58615b';ctx.font='24px Segoe UI, sans-serif';ctx.fillText(slide.sub,92,332);ctx.fillStyle='#e85d3d';ctx.fillRect(92,365,90,5);
+        const labels=[['01','ACCESS REQUEST'],['02','DIRECT GRANT'],['03','GROUP EXPANSION'],['04','POLICY GATE']];labels.forEach((item,i)=>{const x=90+i*280,y=494;ctx.fillStyle='#fff';ctx.fillRect(x,y,230,78);ctx.strokeStyle=i===3?'#e85d3d':'#d6dad6';ctx.strokeRect(x,y,230,78);ctx.fillStyle=i===3?'#fff0eb':'#edf3fb';ctx.fillRect(x+12,y+13,26,24);ctx.fillStyle=i===3?'#e85d3d':'#5278aa';ctx.font='10px Cascadia Code, Consolas, monospace';ctx.fillText(item[0],x+18,y+29);ctx.fillStyle='#202522';ctx.font='600 13px Segoe UI, sans-serif';ctx.fillText(item[1],x+49,y+29);ctx.fillStyle='#89918b';ctx.font='10px Segoe UI, sans-serif';ctx.fillText(i===3?'human review':'read-only evidence',x+49,y+51);if(i<3){ctx.strokeStyle='#9aa9b7';ctx.beginPath();ctx.moveTo(x+230,y+39);ctx.lineTo(x+270,y+39);ctx.stroke();ctx.fillStyle='#9aa9b7';ctx.beginPath();ctx.moveTo(x+270,y+39);ctx.lineTo(x+262,y+34);ctx.lineTo(x+262,y+44);ctx.fill();}});}
+      ctx.fillStyle='#e4e7e3';ctx.fillRect(0,714,1280,6);ctx.fillStyle='#e85d3d';ctx.fillRect(0,714,1280*Math.min(1,(index+progress)/slides.length),6);
+      document.querySelector('#preview-state').textContent=slide.kind==='title'?'TITLE CARD':slide.kind==='end'?'REVIEW SUMMARY':slide.title;
     }
     draw(0);
-    document.querySelector('#record').addEventListener('click',async e=>{
-      const button=e.currentTarget,status=document.querySelector('#status');button.disabled=true;
-      if(!window.MediaRecorder||!canvas.captureStream){status.textContent='This browser cannot record canvas video.';button.disabled=false;return;}
-      const stream=canvas.captureStream(30),mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
-      if(!mime){status.textContent='No supported WebM encoder is available.';button.disabled=false;return;}
-      const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000}),chunks=[];
-      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
-      recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ScopePath-Sentry-Walkthrough-v0.3.0.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(track=>track.stop());status.textContent=`Saved walkthrough · ${(blob.size/1024/1024).toFixed(1)} MB`;button.disabled=false;};
-      const start=performance.now();recorder.start(500);status.textContent='Recording the four-step walkthrough…';
-      function frame(now){draw((now-start)%24000);if(now-start<24000)requestAnimationFrame(frame);else{status.textContent='Finalizing video…';recorder.stop();}}
-      requestAnimationFrame(frame);
-    });
+    async function recordWalkthrough(){
+      const button=document.querySelector('#record'),status=document.querySelector('#status'),topButton=document.querySelector('#record-top'),led=document.querySelector('#record-led'),workspaceStatus=document.querySelector('#workspace-status');
+      button.disabled=true;topButton.disabled=true;led.style.background='#d99445';workspaceStatus.textContent='RECORDING WALKTHROUGH';
+      if(!window.MediaRecorder||!canvas.captureStream){status.textContent='This browser cannot record canvas video.';button.disabled=false;topButton.disabled=false;led.style.background='#e85d3d';return;}
+      const stream=canvas.captureStream(30),mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+      if(!mime){status.textContent='No supported WebM encoder is available.';button.disabled=false;topButton.disabled=false;led.style.background='#e85d3d';return;}
+      const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000}),chunks=[];recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+      recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='ScopePath-Sentry-Walkthrough-v0.3.0.webm';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(track=>track.stop());status.textContent=`Saved walkthrough · ${(blob.size/1024/1024).toFixed(2)} MB`;workspaceStatus.textContent='WALKTHROUGH SAVED';led.style.background='#4d9d8b';button.disabled=false;topButton.disabled=false;};
+      recorder.start(500);const start=performance.now();status.textContent='Recording the four-step walkthrough…';
+      function frame(now){draw(now-start);if(now-start<total)requestAnimationFrame(frame);else{status.textContent='Finalizing video…';recorder.stop();}}requestAnimationFrame(frame);
+    }
+    document.querySelector('#record').addEventListener('click',recordWalkthrough);document.querySelector('#record-top').addEventListener('click',recordWalkthrough);
+    document.querySelector('#preview-toggle').addEventListener('click',()=>{previewOffset=(previewOffset+1)%slides.length;const at=slides.slice(0,previewOffset).reduce((n,s)=>n+s.duration,0);draw(at);});
   </script>
 </body>
 </html>
